@@ -26,7 +26,7 @@ Projenin temel amacı; gerçek harita koordinatları üzerinden alınan fiziksel
 
 ### Yer bulma
 - Kampüste **39 nokta**, altı kategoride: Fakülte, Yemek, Yurt, Spor, Hizmet, Gezi
-- Yer türüne göre simgeli, elmas biçimli işaretler ve **kategori süzgeci**
+- Yer türüne göre simgeli, damla biçimli işaretler ve **kategori süzgeci**
 - Birbirine yakın yerler uzaktan bakınca **sayılı gruplarda** toplanır
 - **Türkçe karakterlere duyarlı arama** ("iibf" yazınca "İİBF" bulunur)
 - Yemek ve Spor için **"En yakın yere git"** düğmesi (yürüyüş mesafesine göre)
