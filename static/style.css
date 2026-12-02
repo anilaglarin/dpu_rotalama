@@ -448,6 +448,17 @@ button:hover {
     font-size: 14px;
 }
 
+/* Telefonda sayılı daireler daha küçük (dokunma alanı JS'te 40 px kalır) */
+@media (max-width: 768px) {
+    .kume span {
+        width: 26px;
+        height: 26px;
+        margin: 4px;
+        border-width: 2px;
+        font-size: 12px;
+    }
+}
+
 /* Kullanıcının işaretlediği nokta */
 .ozel-isaret span {
     display: block;
@@ -1126,7 +1137,7 @@ button:hover {
 }
 
 @media (max-width: 768px) {
-    /* Sade açılış: arama kutusu, elmas kısayollar ve gerekirse "en yakın" */
+    /* Sade açılış: arama kutusu, yuvarlak kısayollar ve gerekirse "en yakın" */
     #kontrol-paneli.sade:not(.yaziyor) > :not(#panel-tutamac):not(#durum):not(#kisayollar):not(#en-yakin):not(.girdi-grubu),
     #kontrol-paneli.sade:not(.yaziyor) .girdi-grubu label,
     #kontrol-paneli.sade.bos-durum > #durum {
@@ -1160,23 +1171,21 @@ button:hover {
         font-size: 14px;
     }
 
-    /* Elmas çini karosu */
+    /* Yuvarlak kısayol (haritadaki pinlerle uyumlu) */
     #kisayollar span {
         display: flex;
         align-items: center;
         justify-content: center;
-        width: 38px;
-        height: 38px;
-        margin-top: 6px;
+        width: 42px;
+        height: 42px;
+        margin-top: 2px;
         border: 2.5px solid white;
-        border-radius: 5px;
+        border-radius: 50%;
         background: var(--dugme);
         box-shadow: 0 1px 4px rgba(0,0,0,0.3);
-        transform: rotate(45deg);
     }
 
     #kisayollar b {
-        transform: rotate(-45deg);
         color: white;
         font-size: 18px;
         font-weight: 400;
@@ -1268,24 +1277,6 @@ button:hover {
 .acilir-liste div:hover {
     background-color: var(--dugme);
     color: #fff;
-}
-
-/* Pinler çini karosu gibi elmas biçiminde (sivri ucu yeri gösterir) */
-.hedef-pin-sekil {
-    border-radius: 4px;
-}
-
-/* Sayılı gruplar da elmas */
-.kume span {
-    width: 28px;
-    height: 28px;
-    margin: 4px;
-    border-radius: 4px;
-    transform: rotate(45deg);
-}
-
-.kume b {
-    transform: rotate(-45deg);
 }
 
 /* Başlangıç ve bitiş: hat üzerindeki duraklar */
