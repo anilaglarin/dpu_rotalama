@@ -256,13 +256,20 @@ function kisaOneriler(input) {
     return input === baslangicInput ? ["Mevcut Konumum", ...isimler] : isimler;
 }
 
+let kapiModu = false;         // "Giriş kapıları" düğmesiyle açılan liste yalnızca kapıları gösterir
+
+function kapiIsimleri() {
+    return [...new Set(hedefler.filter(h => h.kategoriler.includes('giris')).map(h => h.isim))];
+}
+
 function listeyiDoldur(input, listeDiv, tumunuGoster = false, tumYerler = false) {
     listeDiv.innerHTML = "";
     let deger = tumunuGoster ? "" : aramaIcinSadelestir(input.value);
-    let filtrelenmis = noktalar.filter(n => aramaIcinSadelestir(n).includes(deger));
-    let kisa = mobilEkran.matches && !deger && !tumYerler;
+    let kapilar = kapiModu && input === bitisInput;
+    let filtrelenmis = (kapilar ? kapiIsimleri() : noktalar).filter(n => aramaIcinSadelestir(n).includes(deger));
+    let kisa = mobilEkran.matches && !deger && !tumYerler && !kapilar;
     if (kisa) filtrelenmis = kisaOneriler(input);
-    else if (mobilEkran.matches && deger) filtrelenmis = filtrelenmis.slice(0, MOBIL_SONUC);
+    else if (mobilEkran.matches && deger && !kapilar) filtrelenmis = filtrelenmis.slice(0, MOBIL_SONUC);
 
     function satirEkle(yazi, tikla, sinif, kap = listeDiv) {
         let div = document.createElement('div');
@@ -272,6 +279,8 @@ function listeyiDoldur(input, listeDiv, tumunuGoster = false, tumYerler = false)
         kap.appendChild(div);
     }
 
+    // Başlığa dokunmak listeyi kapatmasın
+    if (kapilar) satirEkle("🚪 Gideceğin giriş kapısını seç", olay => olay.stopPropagation(), 'liste-baslik');
     filtrelenmis.forEach(isim => satirEkle(isim, () => listedenSec(input, listeDiv, isim)));
     if (filtrelenmis.length === 0) satirEkle("Bu adla bir yer bulunamadı", null, 'liste-bos');
 
@@ -301,6 +310,7 @@ function listeyiDoldur(input, listeDiv, tumunuGoster = false, tumYerler = false)
 }
 
 function listedenSec(input, listeDiv, isim) {
+    kapiModu = false;
     input.value = isim;
     pinSecimi.delete(input);
     listeDiv.style.display = "none";
@@ -350,6 +360,7 @@ document.addEventListener('click', function(e) {
     if (e.target !== baslangicInput) basListe.style.display = "none";
     if (e.target !== bitisInput) bitListe.style.display = "none";
     if (e.target !== baslangicInput && e.target !== bitisInput && !e.target.closest('.acilir-liste')) {
+        kapiModu = false;
         yazmaModunuKapat();
     }
 });
@@ -480,7 +491,8 @@ const KATEGORILER = {
     yurt:    { ad: "Yurt",    simge: "🛏️", renk: "#6b4f9c" },
     spor:    { ad: "Spor",    simge: "⚽", renk: "#117f7b", enYakin: "En yakın spor alanına git" },
     hizmet:  { ad: "Hizmet",  simge: "ℹ️", renk: "#3d6fb5" },
-    gezi:    { ad: "Gezi",    simge: "🌳", renk: "#a3426c" }
+    gezi:    { ad: "Gezi",    simge: "🌳", renk: "#a3426c" },
+    giris:   { ad: "Giriş",   simge: "🚪", renk: "#b45309" }
 };
 
 // Pin üstündeki çizim simgeleri (24x24, beyaz çizgi)
@@ -491,6 +503,7 @@ const SIMGELER = {
     spor:    '<circle cx="12" cy="12" r="9"/><path d="M12 8l3.8 2.8-1.4 4.5H9.600l-1.4-4.5zM12 3v5M15.800 10.800l4.800-1.600M14.400 15.300l2.900 4M9.600 15.300l-2.900 4M8.200 10.800L3.400 9.200"/>',
     hizmet:  '<path d="M12 11v8M12 5.5v1"/>',
     gezi:    '<path d="M12 3l5 7h-2.500L19 16H5l4.500-6H7zM12 16v5"/>',
+    giris:   '<path d="M4 21h16M7 21V4h10v17"/><path d="M14 12.500h.5"/>',
     hastane: '<path d="M12 5v14M5 12h14"/>',
     cami:    '<path d="M16 4a8.500 8.500 0 1 0 4 13 7 7 0 0 1-4-13z"/>',
     kitap:   '<path d="M12 6C10 4.500 7 4 3 4.500V19c4-.5 7 0 9 1.500 2-1.500 5-2 9-1.500V4.500c-4-.5-7 0-9 1.500v14"/>',
@@ -528,7 +541,11 @@ function pinleriGuncelle() {
     let gruplar = [];
 
     hedefler.forEach(h => {
-        if (seciliKategori && !h.kategoriler.includes(seciliKategori)) {
+        // Giriş kapıları haritayı kalabalıklaştırmasın: yalnızca "Giriş" seçiliyken görünür
+        let gizli = seciliKategori
+            ? !h.kategoriler.includes(seciliKategori)
+            : h.kategoriler.includes('giris');
+        if (gizli) {
             map.removeLayer(h.isaretci);
             return;
         }
@@ -656,11 +673,13 @@ async function enYakinaGit() {
 
 enYakinDugmesi.addEventListener('click', enYakinaGit);
 
+// Yerler ve giriş kapıları ayrı dosyalarda tutulur, ikisi aynı anda indirilir.
 // paylas.js, linkteki rotayı yerler yüklendikten sonra açmak için bunu bekler
-const hedeflerHazir = fetch('/static/data/kampus_hedefler.geojson')
-    .then(cevap => cevap.json())
-    .then(veri => {
-        veri.features.forEach(feature => {
+const YER_DOSYALARI = ['kampus_hedefler.geojson', 'kampus_kapilar.geojson'];
+const hedeflerHazir = Promise.all(YER_DOSYALARI.map(ad =>
+        fetch('/static/data/' + ad).then(cevap => cevap.json())))
+    .then(dosyalar => {
+        dosyalar.flatMap(veri => veri.features).forEach(feature => {
             let bilgi = feature.properties || {};
             if (!bilgi.name) return;
 
@@ -998,6 +1017,17 @@ document.querySelectorAll('#kisayollar button[data-kategori]').forEach(dugme => 
         kategoriSec(seciliKategori === kategori ? null : kategori));
 });
 
+// Sınav günü: tek dokunuşla yalnızca giriş kapıları (haritada ve listede)
+document.getElementById('kapilar-dugmesi').addEventListener('click', olay => {
+    olay.stopPropagation();     // sayfa geneli tıklama listeyi hemen kapatmasın
+    kategoriSec('giris');
+    let kapilar = hedefler.filter(h => h.kategoriler.includes('giris'));
+    if (kapilar.length) gorunurAlanaGetir(L.latLngBounds(kapilar.map(h => h.isaretci.getLatLng())), 18);
+    kapiModu = true;
+    yazmaModunuAc(bitisInput);
+    listeyiDoldur(bitisInput, bitListe, true);
+});
+
 document.getElementById('diger').addEventListener('click', () => {
     digerAcik = true;
     paneliKapat(false);
@@ -1006,6 +1036,8 @@ document.getElementById('diger').addEventListener('click', () => {
 
 document.getElementById('temizle').addEventListener('click', () => {
     digerAcik = false;
+    // Kapı süzgeci de kalkar: açılış ekranı yine tüm yerleri gösterir
+    if (seciliKategori === 'giris') kategoriSec(null);
     sadeGuncelle();
 });
 

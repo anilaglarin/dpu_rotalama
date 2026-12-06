@@ -1,0 +1,11 @@
+{
+"type": "FeatureCollection",
+"name": "kampus_kapilar",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"features": [
+{"type":"Feature","properties":{"name":"Mühendislik Fakültesi - A Blok Girişi","kategori":"giris"},"geometry":{"type":"Point","coordinates":[29.899420862306968,39.48108785296705]}},
+{"type":"Feature","properties":{"name":"Mühendislik Fakültesi - B Blok Girişi","kategori":"giris"},"geometry":{"type":"Point","coordinates":[29.89781628807685,39.48007403175931]}},
+{"type":"Feature","properties":{"name":"Mühendislik Fakültesi - C Blok Girişi","kategori":"giris"},"geometry":{"type":"Point","coordinates":[29.897984208635815,39.48182228807751]}},
+{"type":"Feature","properties":{"name":"Mühendislik Fakültesi - D Blok Girişi","kategori":"giris"},"geometry":{"type":"Point","coordinates":[29.89654009182872,39.48099568801335]}}
+]
+}
