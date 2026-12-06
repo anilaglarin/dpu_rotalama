@@ -109,7 +109,9 @@ function vurgula(oge) {
 // sinir(): en fazla kayma (px), baslangic(): şu anki kayma, birak(): karar
 function suruklenebilirYap(sayfa, tutulan, { sinir, baslangic, birak }) {
     sayfa.addEventListener('pointerdown', e => {
-        if (!mobilEkran.matches || !e.target.closest(tutulan)) return;
+        // Üstteki çini şeridi (::before) de tutulabilir; ona dokununca hedef sayfanın kendisidir
+        let seritte = e.target === sayfa && e.clientY - sayfa.getBoundingClientRect().top < 24;
+        if (!mobilEkran.matches || !(seritte || e.target.closest(tutulan))) return;
         if (sayfa.classList.contains('yaziyor')) return;
 
         let y0 = e.clientY, t0 = e.timeStamp, ilk = baslangic(), enFazla = sinir();
@@ -218,6 +220,11 @@ function yazmaModunuAc(input) {
 function yazmaModunuKapat() {
     panel.classList.remove('yaziyor');
     panel.querySelectorAll('.aktif').forEach(grup => grup.classList.remove('aktif'));
+    if (mobilEkran.matches) {
+        // Klavye açılırken kayan sayfa yazma bitince yerine dönsün
+        if (window.scrollY !== 0) window.scrollTo(0, 0);
+        document.body.scrollTop = 0;
+    }
     if (typeof sadeGuncelle === "function") sadeGuncelle();
 }
 
@@ -1177,6 +1184,13 @@ if (window.visualViewport) {
         document.documentElement.style.setProperty('--gorunen', gorunum.height + 'px');
     };
     gorunum.addEventListener('resize', klavyeyiOlc);
+    // Güvenlik önlemi: iPhone sayfayı yine de kaydırırsa en üste geri al
+    window.addEventListener('scroll', () => {
+        // Yazarken klavyenin düzenine karışılmaz; yazma bitince yazmaModunuKapat düzeltir
+        if (mobilEkran.matches && window.scrollY !== 0 && !panel.classList.contains('yaziyor')) {
+            window.scrollTo(0, 0);
+        }
+    });
     gorunum.addEventListener('scroll', klavyeyiOlc);
     klavyeyiOlc();
 }
