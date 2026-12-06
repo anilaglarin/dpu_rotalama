@@ -608,8 +608,17 @@ button:hover {
 
 /* Mobil Uyumluluk (Responsive Tasarım) */
 @media (max-width: 768px) {
-    body {
+    /* Sayfa ekrana sabitlenir: aşağı inen panel sayfayı kaydırılabilir yapmasın
+       (iPhone Safari yazı kutusuna dokununca sayfayı kaydırıp altta boşluk bırakıyordu) */
+    html {
         overflow: hidden;
+    }
+
+    body {
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+        overflow: clip;   /* hidden kodla kaydırılabilir; clip hiç kaydırılamaz */
     }
 
     #harita {
@@ -628,6 +637,7 @@ button:hover {
         border-radius: 18px 18px 0 0;
         box-shadow: 0 -4px 10px rgba(0,0,0,0.15);
         max-height: 55vh;
+        max-height: 55dvh;   /* Safari araç çubuğu hesaba katılır */
         overflow-y: auto;
         overscroll-behavior: contain;
         box-sizing: border-box;
@@ -660,7 +670,7 @@ button:hover {
     #panel-tutamac {
         display: block;
         order: -2;
-        height: 30px;
+        height: 36px;
         padding: 0;
         background: transparent;
         touch-action: none;
