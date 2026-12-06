@@ -25,7 +25,9 @@ Projenin temel amacı; gerçek harita koordinatları üzerinden alınan fiziksel
 ## ✨ Özellikler
 
 ### Yer bulma
-- Kampüste **39 nokta**, altı kategoride: Fakülte, Yemek, Yurt, Spor, Hizmet, Gezi
+- Kampüste **41 nokta**, yedi kategoride: Fakülte, Yemek, Yurt, Spor, Hizmet, Gezi, Giriş
+- **Bina giriş kapıları** (şimdilik Mühendislik Fakültesi A, B, C, D Blok): rota kapının önünde biter; sınav günlerinde adayların doğru kapıyı bulması için. Harita kalabalık olmasın diye kapılar yalnızca "Giriş" seçilince görünür; aramada her zaman bulunur
+- Telefonun açılış ekranında **"Giriş kapıları"** düğmesi: haritada yalnızca kapıları gösterir ve kapı listesini açar, seçilen kapıya tek dokunuşla rota çizilir
 - Yer türüne göre simgeli, damla biçimli işaretler ve **kategori süzgeci**
 - Birbirine yakın yerler uzaktan bakınca **sayılı gruplarda** toplanır
 - **Türkçe karakterlere duyarlı arama** ("iibf" yazınca "İİBF" bulunur)
@@ -125,7 +127,8 @@ dpu_rotalama/
 │   └── data/
 │       ├── kampus_yollar.geojson      # Yol ağı
 │       ├── kampus_binalar.geojson     # Bina çizimleri
-│       └── kampus_hedefler.geojson    # Yerler ve kategorileri
+│       ├── kampus_hedefler.geojson    # Yerler ve kategorileri
+│       └── kampus_kapilar.geojson     # Bina giriş kapıları
 └── screenshots/                   # README görselleri
 ```
 
@@ -139,9 +142,11 @@ dpu_rotalama/
 
 | Alan | Açıklama |
 |------|----------|
-| `kategori` | `fakulte`, `yemek`, `yurt`, `spor`, `hizmet`, `gezi` |
+| `kategori` | `fakulte`, `yemek`, `yurt`, `spor`, `hizmet`, `gezi`, `giris` |
 | `ek_kategori` | İsteğe bağlı ikinci kategori |
 | `simge` | İsteğe bağlı özel simge: `hastane`, `cami`, `kitap`, `otobus` |
+
+**Giriş kapısı eklerken:** Kapılar ayrı tutulur: `kampus_kapilar.geojson` dosyasına `kategori: "giris"` ile eklenir. Adlandırma: `Mühendislik Fakültesi - A Blok Girişi`. Rota, hedefe en yakın yol noktasında biter. Kapının önünde yol yoksa rota kapıdan uzakta biter. Bu yüzden her kapı için `kampus_yollar.geojson` dosyasına, kapıdan en yakın yol noktasına uzanan kısa bir `footway` çizgisi eklenir. Bu çizgi bina çizimlerinin içinden geçmemelidir. Yol verisi değişince sunucu yeniden başlatılır.
 
 ---
 

@@ -1131,14 +1131,15 @@ button:hover {
     }
 }
 
-/* Kısayollar yalnızca telefonun sade ekranında görünür */
-#kisayollar {
+/* Kısayollar ve "Giriş kapıları" yalnızca telefonun sade ekranında görünür */
+#kisayollar,
+#kapilar-dugmesi {
     display: none;
 }
 
 @media (max-width: 768px) {
-    /* Sade açılış: arama kutusu, yuvarlak kısayollar ve gerekirse "en yakın" */
-    #kontrol-paneli.sade:not(.yaziyor) > :not(#panel-tutamac):not(#durum):not(#kisayollar):not(#en-yakin):not(.girdi-grubu),
+    /* Sade açılış: arama kutusu, giriş kapıları, yuvarlak kısayollar ve gerekirse "en yakın" */
+    #kontrol-paneli.sade:not(.yaziyor) > :not(#panel-tutamac):not(#durum):not(#kisayollar):not(#kapilar-dugmesi):not(#en-yakin):not(.girdi-grubu),
     #kontrol-paneli.sade:not(.yaziyor) .girdi-grubu label,
     #kontrol-paneli.sade.bos-durum > #durum {
         display: none;
@@ -1151,6 +1152,31 @@ button:hover {
     #kontrol-paneli.sade > .hedef-grubu {
         order: -1;
         margin-bottom: 12px;
+    }
+
+    /* Arama kutusunun hemen altında, geniş turuncu düğme (haritadaki kapı pinleriyle aynı renk) */
+    #kontrol-paneli.sade:not(.yaziyor) > #kapilar-dugmesi {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+        order: -1;
+        width: 100%;
+        margin-bottom: 14px;
+        padding: 10px 16px;
+        background: #b45309;
+        color: white;
+        text-align: left;
+    }
+
+    #kapilar-dugmesi b {
+        font-size: 17px;
+    }
+
+    #kapilar-dugmesi small {
+        font-size: 13px;
+        font-weight: 400;
+        opacity: 0.9;
     }
 
     #kontrol-paneli.sade:not(.yaziyor) > #kisayollar {
@@ -1238,6 +1264,13 @@ button:hover {
         color: var(--metin-soluk);
         font-size: 13px;
         text-align: center;
+    }
+
+    #kontrol-paneli.yaziyor .acilir-liste div.liste-baslik {
+        color: #b45309;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: default;
     }
 
     #kontrol-paneli.yaziyor .acilir-liste div.liste-bos {
