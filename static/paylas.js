@@ -15,8 +15,9 @@ function paylasimLinki(rota, konumdan) {
     function ekle(anahtar, koordinatAnahtari, isim, koordinat) {
         if (isim === "Mevcut Konumum") return;   // kişinin konumu linke konmaz
         adres.searchParams.set(anahtar, isim);
-        // Aynı isimli noktalar varsa hangisi olduğu da belirtilir
-        if (koordinatRehberi[isim].length > 1) {
+        // Aynı isimli noktalar varsa hangisi olduğu da belirtilir.
+        // Haritadan seçilen yerin (📍) koordinatı her zaman yazılır
+        if (koordinatRehberi[isim].length > 1 || isim.startsWith(SECIM_ONEKI)) {
             adres.searchParams.set(koordinatAnahtari, koordinat.map(s => s.toFixed(6)).join(","));
         }
     }
@@ -144,6 +145,15 @@ document.getElementById('paylas-indir').addEventListener('click', () => {
 // --- Linkten açma: ?nereden=...&nereye=... ---
 function linktekiHedef(isim, koordinatYazisi) {
     if (!isim) return null;
+    // Haritadan seçilmiş yer (📍): koordinatı kampüs sınırları içindeyse kabul edilir
+    if (isim.startsWith(SECIM_ONEKI)) {
+        let koordinat = (koordinatYazisi || "").split(",").map(Number);
+        if (koordinat.length !== 2 || !koordinat.every(Number.isFinite) ||
+            !kampusSinirlari.contains([koordinat[1], koordinat[0]])) return null;
+        isim = isim.slice(0, 80);
+        koordinatRehberi[isim] = [koordinat];
+        return { isim, koordinat };
+    }
     // Yalnızca haritadaki gerçek yerler kabul edilir
     let ayni = hedefler.filter(h => aramaIcinSadelestir(h.isim) === aramaIcinSadelestir(isim));
     if (ayni.length === 0) return null;

@@ -23,6 +23,16 @@
             <circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/>
         </svg>
     </button>
+    <!-- Haritadan yer seçme: dokunulan yer başlangıç veya hedef olur (nokta.js) -->
+    <button type="button" id="sec-dugmesi" title="Haritadan yer seç" aria-label="Haritadan yer seç" aria-pressed="false">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 22s7-6.6 7-12a7 7 0 0 0-14 0c0 5.4 7 12 7 12z"/><circle cx="12" cy="10" r="2.5" fill="currentColor"/>
+        </svg>
+    </button>
+    <div id="sec-ipucu" role="status">
+        <span id="sec-ipucu-yazi">Haritada bir yere dokun</span>
+        <button type="button" id="sec-vazgec" aria-label="Seçimden vazgeç">✕</button>
+    </div>
 
     <div id="kontrol-paneli">
         <button type="button" id="panel-tutamac" aria-label="Paneli aç veya kapat" aria-expanded="true"></button>
