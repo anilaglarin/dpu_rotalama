@@ -1118,8 +1118,20 @@ button:hover {
     font-size: 18px;
 }
 
-/* Paylaş düğmesi gizliyken yanındaki ⇅ de gizlenir */
-#paylas[hidden] + #hizli-degistir {
+/* Rotayı kaldıran ✕: kırmızımsı (mercan) çerçeve, silme işi olduğu belli olsun */
+#rota-bitir,
+#rota-bitir:hover {
+    flex: 0 0 48px;
+    margin-top: 8px;
+    border: 1.5px solid var(--mercan);
+    background: var(--sir);
+    color: var(--mercan);
+    font-size: 18px;
+}
+
+/* Paylaş düğmesi gizliyken (rota yokken) yanındaki ⇅ ve ✕ de gizlenir */
+#paylas[hidden] ~ #hizli-degistir,
+#paylas[hidden] ~ #rota-bitir {
     display: none;
 }
 

@@ -77,6 +77,7 @@ Rota "Mevcut Konumum"dan başladığında:
    Listede olmayan bir yer için haritanın sağındaki **📍** düğmesine basıp o yere dokunun, sonra **Buraya git** veya *Buradan başla* deyin.
 3. Rota, süre ve mesafe ekranda görünür; yürüdükçe güncellenir.
 4. Göndermek isterseniz **Rotayı paylaş** düğmesine basın.
+5. Rotayı kaldırmak için yanındaki kırmızı **✕** düğmesine basın.
 
 ### Etkinlik noktası paylaşmak
 1. Haritada etkinliğin yapılacağı yere **basılı tutun** (veya *Nokta işaretle* düğmesine basıp dokunun; telefonda bu düğme arama penceresindedir).

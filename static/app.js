@@ -269,6 +269,9 @@ suruklenebilirYap(yerKarti, '.kart-tutamac, strong, small', {
 map.on('click', kartiKapat);
 
 function yazmaModunuAc(input) {
+    // Bu kutu için zaten açıksa yeniden kurulmaz. Her harfte kapatıp açmak sayfayı en üste
+    // kaydırıyordu; iPhone'da klavye açıkken bu, paneli klavyenin arkasına itiyordu
+    if (panel.classList.contains('yaziyor') && input.closest('.girdi-grubu').classList.contains('aktif')) return;
     // Aramaya dönülünce haritadan seçme / işaretleme modu iptal olur
     if (typeof noktaModunuKapat === "function") noktaModunuKapat();
     yazmaModunuKapat();
@@ -900,6 +903,8 @@ function ucIsareti(koordinat, harf) {
 
 // Rota görünümündeki küçük ⇅ düğmesi aynı işi yapar; panel inik kalır
 document.getElementById('hizli-degistir').addEventListener('click', () => yonuDegistir(true));
+// Üstteki ✕, alttaki "Temizle" ile aynı işi yapar
+document.getElementById('rota-bitir').addEventListener('click', () => document.getElementById('temizle').click());
 document.getElementById('yer-degistir').addEventListener('click', () => yonuDegistir(false));
 
 function yonuDegistir(paneliIndir) {
