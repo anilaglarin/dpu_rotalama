@@ -621,6 +621,11 @@ button:hover {
         overflow: clip;   /* hidden kodla kaydırılabilir; clip hiç kaydırılamaz */
     }
 
+    /* Sağ üstteki kaynak yazısı saat çubuğunun altında kalsın */
+    .leaflet-top {
+        top: env(safe-area-inset-top, 0px);
+    }
+
     #harita {
         width: 100%;
         height: 100vh;
@@ -634,6 +639,9 @@ button:hover {
         top: auto;
         width: 100%;
         padding: 0 16px 14px;
+        /* iPhone'un alt güvenli alanı (ev çubuğu, Safari'nin alt çubuğu) kadar ek boşluk.
+           app.js kaymayı hesaplarken bu dolgudan 14px'i çıkarır */
+        padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
         border-radius: 18px 18px 0 0;
         box-shadow: 0 -4px 10px rgba(0,0,0,0.15);
         max-height: 55vh;
@@ -685,6 +693,7 @@ button:hover {
         width: 100%;
         box-sizing: border-box;
         padding: 0 16px 20px;
+        padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
         border-radius: 18px 18px 0 0;
         background: white;
         box-shadow: 0 -4px 16px rgba(0,0,0,0.2);
@@ -1563,6 +1572,7 @@ html.koyu #harita {
     #yaya-etiketi {
         position: absolute;
         top: 10px;
+        top: calc(10px + env(safe-area-inset-top, 0px));   /* saat çubuğunun altında */
         left: 10px;
         z-index: 999;
         font-size: 13px;
@@ -1584,10 +1594,12 @@ html.koyu #harita {
     #tema-dugmesi,
     #tema-dugmesi:hover {
         top: 32px;
+        top: calc(32px + env(safe-area-inset-top, 0px));
     }
 
     #konum-dugmesi,
     #konum-dugmesi:hover {
         top: 84px;
+        top: calc(84px + env(safe-area-inset-top, 0px));
     }
 }
