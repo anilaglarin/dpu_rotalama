@@ -84,7 +84,9 @@ function kaymayiHesapla() {
     let sonOge = paylas.hidden ? durumKutusu : paylas;
     if (sonOge.offsetHeight === 0) sonOge = bitisInput.closest('.girdi-grubu');
     let gorunen = sonOge.offsetTop + sonOge.offsetHeight + 12;
-    panel.style.setProperty('--kayma', Math.max(0, panel.offsetHeight - gorunen) + 'px');
+    // Alt dolgu = 14px + iPhone'un alt güvenli alanı; inik panel o alanın üstünde kalsın
+    let altGuvenli = Math.max(0, parseFloat(getComputedStyle(panel).paddingBottom) - 14);
+    panel.style.setProperty('--kayma', Math.max(0, panel.offsetHeight - gorunen - altGuvenli) + 'px');
 }
 
 function paneliKapat(kapali) {
@@ -105,47 +107,103 @@ function vurgula(oge) {
     oge.classList.add('vurgu');
 }
 
-// Alttaki bir sayfayı parmakla birlikte hareket ettirir.
-// sinir(): en fazla kayma (px), baslangic(): şu anki kayma, birak(): karar
-function suruklenebilirYap(sayfa, tutulan, { sinir, baslangic, birak }) {
-    sayfa.addEventListener('pointerdown', e => {
+// Parmağın son ~100 ms'deki hızı (px/ms). Başlangıçtan ortalama almak,
+// yavaş başlayıp hızlı biten fırlatmayı "yavaş" sanıyordu
+function sonHiz(izler) {
+    let son = izler[izler.length - 1];
+    let ilk = izler.find(iz => son.t - iz.t <= 100) || son;
+    return son.t > ilk.t ? (son.y - ilk.y) / (son.t - ilk.t) : 0;
+}
+
+// Alttaki bir sayfayı (panel, yer kartı) parmakla birlikte hareket ettirir, Apple Haritalar gibi.
+// tutulan: her zaman sürükleyen yerler (tutamaç, sonuç satırı, çini şeridi)
+// heryer: parmakla sayfanın her yerinden sürüklenir; içerik en üstteyken aşağı çekmek sayfayı indirir
+// sinir(): en fazla kayma (px), baslangic(): şu anki kayma, birak(kapansin): karar
+function suruklenebilirYap(sayfa, tutulan, { sinir, baslangic, birak, heryer = false }) {
+    let s = null;    // süren sürükleme
+
+    function basla(x, y, t, hedef, dokunma) {
+        s = null;
+        if (!mobilEkran.matches || sayfa.classList.contains('yaziyor')) return;
         // Üstteki çini şeridi (::before) de tutulabilir; ona dokununca hedef sayfanın kendisidir
-        let seritte = e.target === sayfa && e.clientY - sayfa.getBoundingClientRect().top < 24;
-        if (!mobilEkran.matches || !(seritte || e.target.closest(tutulan))) return;
-        if (sayfa.classList.contains('yaziyor')) return;
+        let seritte = hedef === sayfa && y - sayfa.getBoundingClientRect().top < 24;
+        let tutamakta = seritte || !!hedef.closest(tutulan);
+        if (!tutamakta && !(dokunma && heryer)) return;
+        let ilk = baslangic();
+        s = { x0: x, y0: y, ilk, konum: ilk, enFazla: sinir(), izler: [{ y, t }], tutamakta, karar: null };
+    }
 
-        let y0 = e.clientY, t0 = e.timeStamp, ilk = baslangic(), enFazla = sinir();
-        let konum = ilk, surukleniyor = false;
-
-        function hareket(olay) {
-            let fark = olay.clientY - y0;
-            if (!surukleniyor && Math.abs(fark) < 6) return;
-            surukleniyor = true;
-            konum = Math.min(Math.max(ilk + fark, 0), enFazla);
+    // true dönerse tarayıcının kendi kaydırması durdurulur
+    function ilerle(x, y, t) {
+        if (!s || s.karar === 'icerik') return false;
+        let dy = y - s.y0, dx = x - s.x0;
+        if (!s.karar) {
+            // Yatay kaydırma (kategori düğmeleri) içeriğe bırakılır
+            if (Math.abs(dx) > Math.abs(dy)) { s.karar = 'icerik'; return false; }
+            // Açık sayfada içerik kaydırılmışsa veya yukarı çekiliyorsa içerik kayar
+            if (!s.tutamakta && s.ilk === 0 && (sayfa.scrollTop > 0 || dy < 0)) {
+                s.karar = 'icerik';
+                return false;
+            }
+            if (Math.abs(dy) < 6) return true;   // düz dokunuş olabilir; tıklama bozulmasın
+            s.karar = 'sayfa';
             sayfa.classList.add('suruklenen');
-            sayfa.style.transform = `translateY(${konum}px)`;
         }
+        let konum = s.ilk + dy;
+        // Sınırın ötesinde hafif esneme
+        if (konum < 0) konum /= 4;
+        else if (konum > s.enFazla) konum = s.enFazla + (konum - s.enFazla) / 4;
+        s.konum = konum;
+        sayfa.style.transform = `translateY(${konum}px)`;
+        s.izler.push({ y, t });
+        if (s.izler.length > 12) s.izler.shift();
+        return true;
+    }
 
-        function bitti(olay) {
+    function bitir() {
+        let son = s;
+        s = null;
+        if (!son || son.karar !== 'sayfa') return;   // düz dokunuş: click olayı çalışır
+        sayfa.classList.remove('suruklenen');
+        sayfa.style.transform = "";
+        // Hızlı fırlatmada yöne, yavaş sürüklemede yakın uca gidilir
+        let hiz = sonHiz(son.izler);
+        birak(Math.abs(hiz) > 0.3 ? hiz > 0 : son.konum > son.enFazla / 2);
+        // Sürüklemenin ardından gelen tıklama yok sayılsın
+        sayfa.addEventListener('click', yut, { capture: true, once: true });
+        setTimeout(() => sayfa.removeEventListener('click', yut, { capture: true }), 60);
+    }
+
+    function yut(olay) { olay.stopPropagation(); }
+
+    // Parmak: touch olayları, çünkü yalnızca onlarla Safari'nin kaydırması güvenle durdurulur
+    sayfa.addEventListener('touchstart', e => {
+        let p = e.touches[0];
+        if (e.touches.length === 1) basla(p.clientX, p.clientY, e.timeStamp, e.target, true);
+        else s = null;
+    }, { passive: true });
+    sayfa.addEventListener('touchmove', e => {
+        let p = e.touches[0];
+        if (ilerle(p.clientX, p.clientY, e.timeStamp) && e.cancelable) e.preventDefault();
+    }, { passive: false });
+    sayfa.addEventListener('touchend', bitir);
+    sayfa.addEventListener('touchcancel', bitir);
+
+    // Fare (bilgisayarda deneme): yalnızca tutamaktan
+    sayfa.addEventListener('pointerdown', e => {
+        if (e.pointerType === 'touch') return;
+        basla(e.clientX, e.clientY, e.timeStamp, e.target, false);
+        if (!s) return;
+        let hareket = olay => ilerle(olay.clientX, olay.clientY, olay.timeStamp);
+        let birakti = () => {
             window.removeEventListener('pointermove', hareket);
-            window.removeEventListener('pointerup', bitti);
-            window.removeEventListener('pointercancel', bitti);
-            if (!surukleniyor) return;       // düz dokunuş: click olayı çalışır
-            sayfa.classList.remove('suruklenen');
-            sayfa.style.transform = "";
-            // Hızlı fırlatmada yöne, yavaş sürüklemede yakın uca gidilir
-            let hiz = (olay.clientY - y0) / Math.max(olay.timeStamp - t0, 1);
-            birak(Math.abs(hiz) > 0.4 ? hiz > 0 : konum > enFazla / 2);
-            // Sürüklemenin ardından gelen tıklama yok sayılsın
-            sayfa.addEventListener('click', yut, { capture: true, once: true });
-            setTimeout(() => sayfa.removeEventListener('click', yut, { capture: true }), 60);
-        }
-
-        function yut(olay) { olay.stopPropagation(); }
-
+            window.removeEventListener('pointerup', birakti);
+            window.removeEventListener('pointercancel', birakti);
+            bitir();
+        };
         window.addEventListener('pointermove', hareket);
-        window.addEventListener('pointerup', bitti);
-        window.addEventListener('pointercancel', bitti);
+        window.addEventListener('pointerup', birakti);
+        window.addEventListener('pointercancel', birakti);
     });
 }
 
@@ -204,7 +262,8 @@ function kartGoster(icerik, isaretci) {
 suruklenebilirYap(yerKarti, '.kart-tutamac, strong, small', {
     sinir: () => yerKarti.offsetHeight,
     baslangic: () => 0,
-    birak: kapansin => { if (kapansin) kartiKapat(); }
+    birak: kapansin => { if (kapansin) kartiKapat(); },
+    heryer: true
 });
 
 map.on('click', kartiKapat);
@@ -237,7 +296,8 @@ suruklenebilirYap(panel, '#panel-tutamac, #durum', {
     sinir: () => { kaymayiHesapla(); return parseFloat(panel.style.getPropertyValue('--kayma')) || 0; },
     baslangic: () => panel.classList.contains('kapali')
         ? parseFloat(panel.style.getPropertyValue('--kayma')) || 0 : 0,
-    birak: paneliKapat
+    birak: paneliKapat,
+    heryer: true
 });
 
 // Türkçe harflere duyarlı arama: "iibf" yazınca "İİBF" bulunur
