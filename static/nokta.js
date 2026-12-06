@@ -37,6 +37,7 @@ function ozelNotu(isim) {
 // --- Haritadaki işaret ve kartı ---
 function ozelNoktayiSil() {
     noktaModunuKapat();
+    igneyiKaldir();
     if (!ozelNokta) return;
     map.removeLayer(ozelNokta.isaretci);
     delete koordinatRehberi[ozelNokta.anahtar];
@@ -212,11 +213,176 @@ document.getElementById('nokta-vazgec').addEventListener('click', () => formPenc
 // --- İşaretleme yolları ---
 function noktaModunuKapat() {
     noktaModu = false;
-    document.body.classList.remove('nokta-modu');
+    secimKutusu = null;
+    document.body.classList.remove('nokta-modu', 'secim-modu');
+    secDugmesi.setAttribute('aria-pressed', "false");
+}
+
+// --- Haritadan seçme: dokunulan yer "Nereden" veya "Nereye" olur ---
+// İki yol var: haritadaki 📍 düğmesi (önce yer, sonra "git / başla" sorulur)
+// ve kutu listesindeki "📍 Haritadan seç" satırı (kutu baştan bellidir).
+// Bu adlar gerçek yer adlarıyla karışmasın diye 📍 ile başlar (paylas.js de kullanır)
+const SECIM_ONEKI = "📍 ";
+const YAKIN_SINIRI = 80;       // bu kadar metre içindeki yerin adı kullanılır
+const SERBEST = "serbest";     // düğmeyle açılan seçim: kutu dokunduktan sonra seçilir
+let secimKutusu = null;        // seçim bekleyen kutu veya SERBEST
+let secimIgnesi = null;        // seçilen yere düşen geçici 📍 işareti
+let secDugmesi = document.getElementById('sec-dugmesi');
+let ipucuYazisi = document.getElementById('sec-ipucu-yazi');
+
+// Yönerge haritanın üstünde görünür. Kutu listesinden gelindiyse sonuç satırına da yazılır;
+// düğmeyle gelindiyse sonuç satırındaki rota özeti silinmez
+function secimYazisi(yazi) {
+    ipucuYazisi.innerText = yazi;
+    if (secimKutusu !== SERBEST) durumKutusu.innerText = yazi;
+}
+
+function secimdenVazgec() {
+    if (secimKutusu !== SERBEST) durumKutusu.innerText = "Seçimden vazgeçildi";
+    noktaModunuKapat();
+}
+
+function igneyiKaldir() {
+    if (secimIgnesi) map.removeLayer(secimIgnesi);
+    secimIgnesi = null;
+}
+
+function haritadanSecimiBaslat(kutu) {
+    noktaModunuKapat();
+    igneyiKaldir();
+    map.closePopup();
+    kartiKapat();
+    secimKutusu = kutu;
+    document.body.classList.add('nokta-modu', 'secim-modu');
+    secDugmesi.setAttribute('aria-pressed', "true");
+    secimYazisi(kutu === baslangicInput ? "Başlangıç için haritaya dokun"
+        : kutu === bitisInput ? "Gideceğin yere dokun"
+        : "Haritada bir yere dokun");
+    if (mobilEkran.matches) paneliKapat(true);
+    if (kutu !== SERBEST) vurgula(durumKutusu);
+}
+
+secDugmesi.addEventListener('click', olay => {
+    olay.stopPropagation();
+    if (secimKutusu) secimdenVazgec();
+    else haritadanSecimiBaslat(SERBEST);
+});
+
+document.getElementById('sec-vazgec').addEventListener('click', olay => {
+    olay.stopPropagation();
+    secimdenVazgec();
+});
+
+// "📍 Kütüphane yakını" gibi bir ad; yakında yer yoksa "📍 Seçilen nokta"
+function secimAdi(input, koordinat) {
+    let yakin = null;
+    let enKisa = YAKIN_SINIRI;
+    hedefler.forEach(h => {
+        let mesafe = map.distance([koordinat[1], koordinat[0]], [h.koordinat[1], h.koordinat[0]]);
+        if (mesafe < enKisa) { enKisa = mesafe; yakin = h; }
+    });
+    let isim = SECIM_ONEKI + (yakin ? `${yakin.isim} yakını` : "Seçilen nokta");
+    // İki kutuda aynı ad olmasın
+    let diger = input === baslangicInput ? bitisInput : baslangicInput;
+    if (input && isim === diger.value) {
+        isim = SECIM_ONEKI + (input === baslangicInput ? "Seçilen başlangıç" : "Seçilen hedef");
+    }
+    return isim;
+}
+
+async function haritadanSecileniYaz(kutu, koordinat) {
+    secimYazisi("Kontrol ediliyor... ⏳");
+    let icinde;
+    try {
+        icinde = await kampusIcindeMi(koordinat);
+    } catch (err) {
+        secimYazisi("Sunucuya bağlanılamadı!");
+        return;
+    }
+    if (secimKutusu !== kutu) return;       // kullanıcı bu arada vazgeçti
+    if (!icinde) {
+        // Mod açık kalır: kullanıcı başka bir yere dokunabilir
+        secimYazisi("Yollardan uzak, başka yere dokun");
+        vurgula(document.getElementById('sec-ipucu'));
+        return;
+    }
+    noktaModunuKapat();
+    if (kutu === SERBEST) igneBirak(koordinat);
+    else secileniKutuyaYaz(kutu, koordinat);
+}
+
+// Seçilen yere iğne düşer ve yer kartı açılır: "Buraya git" veya "Buradan başla"
+function igneBirak(koordinat) {
+    igneyiKaldir();
+    secimIgnesi = L.marker([koordinat[1], koordinat[0]], {
+        icon: L.divIcon({
+            className: 'secim-ignesi',
+            html: "<span>📍</span>",
+            iconSize: [40, 40],
+            iconAnchor: [20, 38]
+        }),
+        zIndexOffset: 950
+    }).addTo(map);
+    secimIgnesi.on('click', () => kartGoster(secimKarti(koordinat), secimIgnesi));
+    kartGoster(secimKarti(koordinat), secimIgnesi);
+}
+
+function secimKarti(koordinat) {
+    let kart = document.createElement('div');
+    kart.className = 'bilgi-karti';
+
+    let baslik = document.createElement('strong');
+    baslik.innerText = secimAdi(null, koordinat);
+    let aciklama = document.createElement('small');
+    aciklama.innerText = "Haritada seçilen yer";
+
+    let dugmeler = document.createElement('div');
+    [["🚶 Buraya git", bitisInput, "ana"], ["Buradan başla", baslangicInput, ""]].forEach(([yazi, input, sinif]) => {
+        dugmeler.appendChild(kartDugmesi(yazi, sinif, () => {
+            map.closePopup();
+            kartiKapat();
+            igneyiKaldir();
+            secileniKutuyaYaz(input, koordinat);
+        }));
+    });
+    // Aynı yer etkinlik veya buluşma noktası olarak da paylaşılabilir
+    dugmeler.appendChild(kartDugmesi("📌 Paylaş", "", () => {
+        igneyiKaldir();
+        formuAc(koordinat, "etkinlik");
+    }));
+
+    kart.append(baslik, aciklama, dugmeler);
+    yurumeSuresiEkle(aciklama, koordinat);
+    return kart;
+}
+
+function secileniKutuyaYaz(input, koordinat) {
+    let isim = secimAdi(input, koordinat);
+    koordinatRehberi[isim] = [koordinat];
+    input.value = isim;
+    pinSecimi.set(input, koordinat);
+
+    let diger = input === baslangicInput ? bitisInput : baslangicInput;
+    // Hedef seçildi ve başlangıç boşsa mevcut konumdan başlanır
+    if (input === bitisInput && !diger.value && koordinatRehberi["Mevcut Konumum"]) {
+        diger.value = "Mevcut Konumum";
+    }
+    if (diger.value) {
+        rotaCiz();
+    } else {
+        rotayiSil();
+        ucIsareti(koordinat, input === baslangicInput ? "A" : "B");
+        durumKutusu.innerText = input === baslangicInput
+            ? "Başlangıç seçildi. Şimdi hedefi seçin."
+            : "Hedef seçildi. Şimdi başlangıcı seçin.";
+        paneliKapat(false);
+        vurgula(diger);
+    }
 }
 
 document.getElementById('nokta-isaretle').addEventListener('click', olay => {
     olay.stopPropagation();
+    noktaModunuKapat();
     noktaModu = true;
     document.body.classList.add('nokta-modu');
     rotayiSil();
@@ -226,7 +392,10 @@ document.getElementById('nokta-isaretle').addEventListener('click', olay => {
 });
 
 map.on('click', olay => {
-    if (noktaModu) formuAc([olay.latlng.lng, olay.latlng.lat], "etkinlik");
+    let koordinat = [olay.latlng.lng, olay.latlng.lat];
+    if (noktaModu) formuAc(koordinat, "etkinlik");
+    else if (secimKutusu) haritadanSecileniYaz(secimKutusu, koordinat);
+    else igneyiKaldir();       // kart kapanınca boşta kalan iğne de kalkar
 });
 
 // Haritaya basılı tutmak (masaüstünde sağ tık) da noktayı işaretler

@@ -269,6 +269,8 @@ suruklenebilirYap(yerKarti, '.kart-tutamac, strong, small', {
 map.on('click', kartiKapat);
 
 function yazmaModunuAc(input) {
+    // Aramaya dönülünce haritadan seçme / işaretleme modu iptal olur
+    if (typeof noktaModunuKapat === "function") noktaModunuKapat();
     yazmaModunuKapat();
     kartiKapat();
     paneliKapat(false);
@@ -348,6 +350,15 @@ function listeyiDoldur(input, listeDiv, tumunuGoster = false, tumYerler = false)
 
     // Başlığa dokunmak listeyi kapatmasın
     if (kapilar) satirEkle("🚪 Gideceğin giriş kapısını seç", olay => olay.stopPropagation(), 'liste-baslik');
+    // Listede olmayan bir yer için: haritaya dokunarak seçilir (nokta.js)
+    if (!deger && !kapilar) {
+        satirEkle("📍 Haritadan seç", () => {
+            listeDiv.style.display = "none";
+            input.blur();
+            yazmaModunuKapat();
+            haritadanSecimiBaslat(input);
+        }, 'liste-eylem');
+    }
     filtrelenmis.forEach(isim => satirEkle(isim, () => listedenSec(input, listeDiv, isim)));
     if (filtrelenmis.length === 0) satirEkle("Bu adla bir yer bulunamadı", null, 'liste-bos');
 
