@@ -37,6 +37,7 @@ Projenin temel amacı; gerçek harita koordinatları üzerinden alınan fiziksel
 ### Rota
 - Dijkstra ile en kısa yürüyüş güzergâhı, mesafe ve tahmini süre
 - Sonuç, iki durak arasındaki bir **hat** olarak gösterilir; haritada başlangıç (A) ve bitiş (B)
+- **Haritadan seç:** listede olmayan bir yer için haritanın köşesindeki **📍 düğmesine** basıp haritaya dokunmak; oraya iğne düşer ve kartta **Buraya git** veya *Buradan başla* seçilir. Aynı seçim kutu listesindeki *📍 Haritadan seç* satırıyla da yapılır. Kutuya "📍 Kütüphane yakını" gibi bir ad yazılır, kampüs yollarından uzak yerler kabul edilmez
 - Tek dokunuşla yönü değiştirme veya temizleme
 - Canlı konum ("Mevcut Konumum"), telefonun baktığı yönü gösteren **yön oku** ve **Konumuma git** düğmesi
 - Kampüs yol ağından uzak konumlar için uyarı
@@ -73,6 +74,7 @@ Rota "Mevcut Konumum"dan başladığında:
 ### Rota almak
 1. Telefonda **"Nereye yürüyorsun?"** kutusundan hedef seçin; konumunuz açıksa rota oradan çizilir. Bilgisayarda **Nereden** ve **Nereye** kutularını doldurun.
 2. Ya da haritadaki bir işarete dokunup **Yürü** veya *Buradan başla* deyin.
+   Listede olmayan bir yer için haritanın sağındaki **📍** düğmesine basıp o yere dokunun, sonra **Buraya git** veya *Buradan başla* deyin.
 3. Rota, süre ve mesafe ekranda görünür; yürüdükçe güncellenir.
 4. Göndermek isterseniz **Rotayı paylaş** düğmesine basın.
 
@@ -155,7 +157,7 @@ dpu_rotalama/
 | Parametre | Anlamı |
 |-----------|--------|
 | `nereden`, `nereye` | Başlangıç ve hedef yerin adı. Yalnızca `nereye` verilirse rota açanın konumundan başlar |
-| `a`, `b` | Aynı isimli yerlerde hangisi olduğu (`boylam,enlem`) |
+| `a`, `b` | Aynı isimli yerlerde hangisi olduğu (`boylam,enlem`). Haritadan seçilen yerlerde (adı 📍 ile başlar) her zaman yazılır |
 | `nokta` | İşaretlenen noktanın koordinatı (`boylam,enlem`) |
 | `ad` | İşaretlenen noktanın adı (en fazla 60 karakter) |
 | `tarih`, `saat`, `bitis` | Etkinlik zamanı (`YYYY-AA-GG`, `SS:DD`) |
