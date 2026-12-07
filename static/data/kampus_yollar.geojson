@@ -174,6 +174,10 @@
 {"type":"Feature","properties":{"full_id":null,"osm_id":null,"osm_type":null,"highway":"footway","name":"Mühendislik A Blok kapı bağlantısı"},"geometry":{"type":"MultiLineString","coordinates":[[[29.899420862306968,39.48108785296705],[29.8994669,39.4811231]]]}},
 {"type":"Feature","properties":{"full_id":null,"osm_id":null,"osm_type":null,"highway":"footway","name":"Mühendislik B Blok kapı bağlantısı"},"geometry":{"type":"MultiLineString","coordinates":[[[29.89781628807685,39.48007403175931],[29.8976612,39.4801976]]]}},
 {"type":"Feature","properties":{"full_id":null,"osm_id":null,"osm_type":null,"highway":"footway","name":"Mühendislik C Blok kapı bağlantısı"},"geometry":{"type":"MultiLineString","coordinates":[[[29.897984208635815,39.48182228807751],[29.8977887,39.4816231]]]}},
-{"type":"Feature","properties":{"full_id":null,"osm_id":null,"osm_type":null,"highway":"footway","name":"Mühendislik D Blok kapı bağlantısı"},"geometry":{"type":"MultiLineString","coordinates":[[[29.89654009182872,39.48099568801335],[29.8967564,39.480845]]]}}
+{"type":"Feature","properties":{"full_id":null,"osm_id":null,"osm_type":null,"highway":"footway","name":"Mühendislik D Blok kapı bağlantısı"},"geometry":{"type":"MultiLineString","coordinates":[[[29.89654009182872,39.48099568801335],[29.8967564,39.480845]]]}},
+{"type":"Feature","properties":{"full_id":null,"osm_id":null,"osm_type":null,"highway":"footway","name":"Fen Edebiyat A Blok kapı bağlantısı"},"geometry":{"type":"MultiLineString","coordinates":[[[29.900034917731233,39.478984221484737],[29.8998989,39.4788773]]]}},
+{"type":"Feature","properties":{"full_id":null,"osm_id":null,"osm_type":null,"highway":"footway","name":"Fen Edebiyat B Blok kapı bağlantısı"},"geometry":{"type":"MultiLineString","coordinates":[[[29.90086282827972,39.479678547876269],[29.9011459,39.479901]]]}},
+{"type":"Feature","properties":{"full_id":null,"osm_id":null,"osm_type":null,"highway":"footway","name":"Fen Edebiyat C Blok kapı bağlantısı"},"geometry":{"type":"MultiLineString","coordinates":[[[29.90172258154162,39.4791439786135],[29.9016771,39.4791018]]]}},
+{"type":"Feature","properties":{"full_id":null,"osm_id":null,"osm_type":null,"highway":"footway","name":"Teknik Bilimler MYO kapı bağlantısı"},"geometry":{"type":"MultiLineString","coordinates":[[[29.900799142852918,39.478363623003354],[29.9010226,39.4785635]]]}}
 ]
 }
