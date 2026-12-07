@@ -18,7 +18,7 @@ Projenin temel amacı; gerçek harita koordinatları üzerinden alınan fiziksel
 
 ### Telefon
 
-<img src="screenshots/telefon-acilis.png" alt="Telefonda açılış ekranı" width="300"> <img src="screenshots/mobil.png" alt="Telefonda rota görünümü" width="300">
+<img src="screenshots/telefon-acilis.png" alt="Telefonda açılış ekranı" width="260"> <img src="screenshots/mobil.png" alt="Telefonda rota görünümü" width="260"> <img src="screenshots/giris-kapilari.png" alt="Telefonda giriş kapıları listesi" width="260">
 
 ---
 
@@ -26,7 +26,7 @@ Projenin temel amacı; gerçek harita koordinatları üzerinden alınan fiziksel
 
 ### Yer bulma
 - Kampüste **41 nokta**, yedi kategoride: Fakülte, Yemek, Yurt, Spor, Hizmet, Gezi, Giriş
-- **Bina giriş kapıları** (şimdilik Mühendislik Fakültesi A, B, C, D Blok): rota kapının önünde biter; sınav günlerinde adayların doğru kapıyı bulması için. Harita kalabalık olmasın diye kapılar yalnızca "Giriş" seçilince görünür; aramada her zaman bulunur
+- **Bina giriş kapıları** (Mühendislik Fakültesi A, B, C, D Blok; Fen Edebiyat Fakültesi A, B, C Blok; Teknik Bilimler MYO): rota kapının önünde biter; sınav günlerinde adayların doğru kapıyı bulması için. Harita kalabalık olmasın diye kapılar yalnızca "Giriş" seçilince görünür; aramada her zaman bulunur
 - Telefonun açılış ekranında **"Giriş kapıları"** düğmesi: haritada yalnızca kapıları gösterir ve kapı listesini açar, seçilen kapıya tek dokunuşla rota çizilir
 - Yer türüne göre simgeli, damla biçimli işaretler ve **kategori süzgeci**
 - Birbirine yakın yerler uzaktan bakınca **sayılı gruplarda** toplanır
@@ -149,7 +149,7 @@ dpu_rotalama/
 | `ek_kategori` | İsteğe bağlı ikinci kategori |
 | `simge` | İsteğe bağlı özel simge: `hastane`, `cami`, `kitap`, `otobus` |
 
-**Giriş kapısı eklerken:** Kapılar ayrı tutulur: `kampus_kapilar.geojson` dosyasına `kategori: "giris"` ile eklenir. Adlandırma: `Mühendislik Fakültesi - A Blok Girişi`. Rota, hedefe en yakın yol noktasında biter. Kapının önünde yol yoksa rota kapıdan uzakta biter. Bu yüzden her kapı için `kampus_yollar.geojson` dosyasına, kapıdan en yakın yol noktasına uzanan kısa bir `footway` çizgisi eklenir. Bu çizgi bina çizimlerinin içinden geçmemelidir. Yol verisi değişince sunucu yeniden başlatılır.
+**Giriş kapısı eklerken:** Kapılar ayrı tutulur: `kampus_kapilar.geojson` dosyasına `kategori: "giris"` ile eklenir. QGIS'te kategori boş bırakılırsa (`null`) nokta "Hizmet" sayılır ve kapı listesinde çıkmaz. Adlandırma: `Mühendislik Fakültesi - A Blok Girişi`. Rota, hedefe en yakın yol noktasında biter. Kapının önünde yol yoksa rota kapıdan uzakta biter. Bu yüzden her kapı için `kampus_yollar.geojson` dosyasına, kapıdan en yakın yol noktasına uzanan kısa bir `footway` çizgisi eklenir. Bu çizgi bina çizimlerinin içinden geçmemelidir. Yol verisi değişince sunucu yeniden başlatılır.
 
 ---
 

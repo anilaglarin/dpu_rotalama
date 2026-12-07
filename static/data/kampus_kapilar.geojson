@@ -6,6 +6,10 @@
 {"type":"Feature","properties":{"name":"Mühendislik Fakültesi - A Blok Girişi","kategori":"giris"},"geometry":{"type":"Point","coordinates":[29.899420862306968,39.48108785296705]}},
 {"type":"Feature","properties":{"name":"Mühendislik Fakültesi - B Blok Girişi","kategori":"giris"},"geometry":{"type":"Point","coordinates":[29.89781628807685,39.48007403175931]}},
 {"type":"Feature","properties":{"name":"Mühendislik Fakültesi - C Blok Girişi","kategori":"giris"},"geometry":{"type":"Point","coordinates":[29.897984208635815,39.48182228807751]}},
-{"type":"Feature","properties":{"name":"Mühendislik Fakültesi - D Blok Girişi","kategori":"giris"},"geometry":{"type":"Point","coordinates":[29.89654009182872,39.48099568801335]}}
+{"type":"Feature","properties":{"name":"Mühendislik Fakültesi - D Blok Girişi","kategori":"giris"},"geometry":{"type":"Point","coordinates":[29.89654009182872,39.48099568801335]}},
+{"type":"Feature","properties":{"name":"Fen Edebiyat Fakültesi - A Blok Girişi","kategori":"giris"},"geometry":{"type":"Point","coordinates":[29.900034917731233,39.478984221484737]}},
+{"type":"Feature","properties":{"name":"Fen Edebiyat Fakültesi - B Blok Girişi","kategori":"giris"},"geometry":{"type":"Point","coordinates":[29.90086282827972,39.479678547876269]}},
+{"type":"Feature","properties":{"name":"Fen Edebiyat Fakültesi - C Blok Girişi","kategori":"giris"},"geometry":{"type":"Point","coordinates":[29.90172258154162,39.4791439786135]}},
+{"type":"Feature","properties":{"name":"Teknik Bilimler Meslek Yüksekokulu Girişi","kategori":"giris"},"geometry":{"type":"Point","coordinates":[29.900799142852918,39.478363623003354]}}
 ]
 }
